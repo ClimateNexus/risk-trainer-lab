@@ -1,0 +1,401 @@
+/* Practice board.  A schematic chart: pale sea, tinted continents, bold player colours. */
+:root {
+  --sea: #eaf0f3;
+  --panel: #ffffff;
+  --ink: #1b2430;
+  --ink-soft: #5b6877;
+  --line: #cdd6de;
+  --border: #8c9aa8;
+  --you: #1f5fbf;
+  --danger: #b3261e;
+  --ui: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --label: "Avenir Next Condensed", "Arial Narrow", "Avenir Next", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--sea);
+  color: var(--ink);
+  font: 15px/1.4 var(--ui);
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2 { margin: 0; font-weight: 600; }
+h1 { font-size: 20px; letter-spacing: -0.01em; }
+h2 { font-size: 13px; color: var(--ink-soft); margin-bottom: 6px; }
+
+button, select, input { font: inherit; color: inherit; }
+
+button {
+  border: 1.5px solid var(--ink);
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: #f1f4f7; }
+button.primary { background: var(--you); border-color: var(--you); color: #fff; }
+button.primary:hover { background: #184e9f; }
+button.quiet { border-color: var(--line); font-weight: 500; }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+
+select, input[type="number"] {
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: var(--panel);
+}
+input[type="number"] { width: 5.2em; font-variant-numeric: tabular-nums; }
+
+/* --- top bar --- */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.status { margin: 0; flex: 1; font-size: 16px; }
+.status strong { font-weight: 600; }
+.speed { font-size: 13px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+.brain { margin: 0; font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; cursor: default; }
+.update-note { margin: 0; font-size: 13px; color: var(--ink); background: #fff4d6; border-radius: 6px;
+               padding: 4px 6px 4px 10px; display: flex; align-items: center; gap: 8px; }
+.update-note[hidden] { display: none; }
+.update-note button { padding: 3px 9px; font-size: 12.5px; }
+.updating { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+            background: rgba(234, 240, 243, 0.82); }
+.updating[hidden] { display: none; }
+.updating p { margin: 0; background: var(--panel); border: 1.5px solid var(--ink); border-radius: 10px;
+              padding: 16px 22px; font-size: 16px; font-weight: 600; max-width: min(460px, 90vw);
+              box-shadow: 0 10px 28px rgba(27, 36, 48, 0.22); }
+
+/* --- table --- */
+.table {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+}
+.map-area { display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+#board { flex: 1; min-height: 0; width: 100%; display: block; }
+
+.side {
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: hidden;
+}
+.log-section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* --- action bar --- */
+.action {
+  min-height: 108px;      /* room for two rows, so the map does not jump about */
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  align-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.action .prompt { margin: 0; flex: 1 1 260px; font-size: 16px; }
+.action .prompt b { font-weight: 600; }
+.action .controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.action .or { color: var(--ink-soft); font-size: 13px; }
+.action .error { flex-basis: 100%; }
+/* The trainer's reasons for its last move: up to three lines, never taller. */
+.action .why {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.action .why b { font-weight: 600; }
+.action .why .dot, .race .dot {
+  display: inline-block; width: 11px; height: 11px; border-radius: 50%;
+  margin-right: 7px; vertical-align: baseline;
+}
+.error { color: var(--danger); margin: 0; font-weight: 500; }
+.error:empty { display: none; }
+
+.thinking::after {
+  content: "";
+  display: inline-block;
+  width: 1.2em;
+  text-align: left;
+  animation: dots 1.2s steps(4, end) infinite;
+}
+@keyframes dots {
+  0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; }
+}
+
+/* --- the panel on the map: placing, attacking, moving in, fortifying --- */
+.panel {
+  position: absolute;
+  z-index: 2;
+  width: 264px;
+  max-width: calc(100% - 16px);
+  background: var(--panel);
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  padding: 10px 12px 12px;
+  box-shadow: 0 10px 28px rgba(27, 36, 48, 0.22);
+  display: grid;
+  gap: 8px;
+}
+.panel[hidden] { display: none; }
+.panel:focus { outline: none; }
+.panel p { margin: 0; }
+.panel-title { font-size: 14px; line-height: 1.25; }
+.panel-title b { font-weight: 600; }
+.panel button.big { width: 100%; padding: 10px 14px; font-size: 17px; }
+.panel button.small { padding: 4px 9px; font-size: 13px; font-weight: 500; border-color: var(--line); white-space: nowrap; }
+.panel button.small:hover { border-color: var(--border); }
+.versus { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.versus .mini {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  font: 700 18px var(--ui);
+  font-variant-numeric: tabular-nums;
+}
+.versus .v { color: var(--ink-soft); font-size: 14px; }
+.panel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.keep { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-soft); white-space: nowrap; }
+.keep output { min-width: 1.4em; text-align: center; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.keep button.small { padding: 2px 8px; }
+.slide { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.slide input[type="range"] { width: 100%; min-width: 0; margin: 0; accent-color: var(--you); height: 28px; }
+.after { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* --- what a battle cost, drifting up off the territory --- */
+.floats { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+
+/* --- who is winning: a strip across the top of the map ------------------- */
+.race {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 7px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.race[hidden] { display: none; }
+.race p { margin: 0; }
+.race-lead { font-size: 15px; white-space: nowrap; }
+.race-lead b { font-weight: 600; }
+.race-number { font-variant-numeric: tabular-nums; }
+.race-bar {
+  flex: 1 1 220px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--line);
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+}
+.race-bar span { display: block; height: 100%; min-width: 2px; }
+.race-note { font-size: 12.5px; color: var(--ink-soft); white-space: nowrap; }
+.loss {
+  position: absolute;
+  transform: translate(-50%, -90%);
+  font: 700 20px var(--ui);
+  color: var(--danger);
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 6px #fff;
+  font-variant-numeric: tabular-nums;
+  animation: loss-rise 1.4s ease-out forwards;
+}
+@keyframes loss-rise {
+  0% { opacity: 0; transform: translate(-50%, -60%); }
+  15% { opacity: 1; transform: translate(-50%, -90%); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -150%); }
+}
+
+/* --- players --- */
+.players { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.players li {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1.5px solid transparent;
+}
+.players li.current { border-color: var(--ink); background: #f5f7f9; }
+.players li.out { color: var(--ink-soft); }
+.players li.out .who { text-decoration: line-through; }
+.players .dot { width: 14px; height: 14px; border-radius: 50%; }
+.players .who { font-weight: 600; }
+.players .numbers { grid-column: 2 / 4; font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.players .income { font-size: 13px; font-variant-numeric: tabular-nums; }
+.players .chance { grid-column: 2 / 4; display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+.players .chance-bar { flex: 1; height: 5px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.players .chance-bar span { display: block; height: 100%; border-radius: 3px; }
+.players .chance-text { font-size: 12.5px; color: var(--ink-soft); font-variant-numeric: tabular-nums; min-width: 5.5em; text-align: right; }
+
+/* --- cards --- */
+.cards { display: flex; flex-wrap: wrap; gap: 6px; }
+.cards .none { color: var(--ink-soft); font-size: 13px; }
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 8px 3px 6px;
+  font-size: 13px;
+}
+.card.owned { border-color: var(--you); }
+.card .sym { width: 11px; height: 11px; background: var(--ink); flex: none; }
+.card .sym.infantry { border-radius: 50%; }
+.card .sym.cavalry { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.card .sym.artillery { border-radius: 1px; }
+.card .sym.wild { clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 60%, 80% 100%, 50% 76%, 20% 100%, 30% 60%, 0 38%, 38% 36%); background: #b07a00; }
+.trades { display: grid; gap: 6px; margin-top: 8px; }
+.trades:empty { display: none; }
+.trades button { text-align: left; font-weight: 500; font-size: 13px; padding: 6px 10px; }
+.trades button b { font-weight: 600; }
+
+/* --- log --- */
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  flex: 1;
+  font-size: 13.5px;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+}
+.log li { padding-left: 12px; border-left: 4px solid var(--line); }
+.log li.turn { margin-top: 8px; font-weight: 600; }
+.log li.eliminated, .log li.over { font-weight: 600; }
+.log li .note { color: var(--ink-soft); }
+.log li .why { display: block; color: var(--ink-soft); font-size: 13px; margin: 1px 0 3px; }
+
+/* --- the map --- */
+/* Badges, labels and move arrows.  The sizes suit the 1500-wide map of
+   territory shapes; the plain diagram (.diagram) is a smaller drawing. */
+#board .continent-name { font: 600 20px var(--ui); fill: #3d4956; paint-order: stroke; stroke: var(--sea); stroke-width: 5px; stroke-linejoin: round; }
+#board .continent-bonus { font: 500 15px var(--ui); fill: #5d6a78; }
+#board .wrap-note { font: 500 13px var(--label); fill: #5d6a78; }
+#board .territory { cursor: default; }
+#board .territory .disc { stroke: #fff; stroke-width: 2.5; }
+#board .territory .count { font: 700 18px var(--ui); text-anchor: middle; dominant-baseline: central; pointer-events: none; font-variant-numeric: tabular-nums; }
+#board .territory .count.big { font-size: 14px; }
+#board .territory .name {
+  font: 600 15px var(--label);
+  fill: var(--ink);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+#board .territory .ring { fill: none; stroke: none; pointer-events: none; }
+#board .territory.pickable { cursor: pointer; }
+#board .territory.pickable .ring { stroke: var(--ink); stroke-width: 2; }
+#board .territory.target .ring { stroke: var(--danger); stroke-width: 2.5; stroke-dasharray: 5 4; }
+#board .territory.selected .ring { stroke: var(--ink); stroke-width: 4.5; }
+#board .territory.target.selected .ring { stroke: var(--danger); stroke-dasharray: none; }
+#board .territory.pickable.hover .ring { stroke-width: 4; }
+#board .territory:focus, #board .territory:focus-visible { outline: none; }
+#board .territory:focus-visible .ring { stroke: #f2a900; stroke-width: 5; stroke-dasharray: none; }
+#board .move-arrow { stroke-width: 5; stroke-linecap: round; fill: none; pointer-events: none; }
+#board .move-arrow.casing { stroke: #fff; stroke-width: 9; }
+#board .move-head.casing { fill: #fff; stroke: #fff; stroke-width: 4; stroke-linejoin: round; }
+#board .move-pulse { fill: none; stroke-width: 4; pointer-events: none; }
+#board .move-pulse.casing { stroke: #fff; stroke-width: 8; }
+
+/* The land: each territory in its owner's colour, pale lines between
+   territories, a firm line and a tinted shelf of sea round each continent. */
+#board .shelf { stroke-width: 30; stroke-linejoin: round; pointer-events: none; }
+#board .land { stroke: #fbfcfd; stroke-width: 1.5; stroke-linejoin: round; transition: fill-opacity 0.15s; }
+#board .land.pickable { cursor: pointer; }
+#board .land.dim { fill-opacity: 0.5; }
+#board .land.pickable.hover { filter: brightness(1.09); }
+#board .coast { fill: none; stroke: #27313d; stroke-width: 1.7; stroke-linejoin: round; pointer-events: none; }
+#board .link { stroke: #56636f; stroke-width: 1.8; stroke-dasharray: 5 5; stroke-linecap: round; }
+#board .link-end { fill: #56636f; }
+#board .glow path { fill: none; stroke: none; stroke-linejoin: round; pointer-events: none; }
+#board .glow.pickable .casing { stroke: #fff; stroke-width: 5.5; }
+#board .glow.pickable .edge { stroke: var(--ink); stroke-width: 2.4; }
+#board .glow.target .casing { stroke: #fff; stroke-width: 6.5; }
+#board .glow.target .edge { stroke: var(--danger); stroke-width: 2.8; stroke-dasharray: 7 4; }
+#board .glow.selected .casing { stroke: #fff; stroke-width: 7; }
+#board .glow.selected .edge { stroke: var(--ink); stroke-width: 4; stroke-dasharray: none; }
+#board .glow.target.selected .edge { stroke: var(--danger); }
+#board .glow.pickable.hover .edge { stroke-width: 4; }
+#board .glow.focus .casing { stroke: #fff; stroke-width: 7.5; }
+#board .glow.focus .edge { stroke: #f2a900; stroke-width: 4.5; stroke-dasharray: none; }
+
+/* The plain diagram, for a map that has no territory shapes. */
+#board.diagram .continent-name { font-size: 16px; stroke: none; fill: #44505d; }
+#board.diagram .continent-bonus { font-size: 13px; }
+#board.diagram .wrap-note { font-size: 11px; }
+#board.diagram .territory .count { font-size: 15px; }
+#board.diagram .territory .name { font-size: 13.5px; }
+#board.diagram .territory.dim .disc { opacity: 0.78; }
+#board .border { stroke: var(--border); stroke-width: 1.6; fill: none; }
+#board .border.far { stroke-dasharray: 5 4; stroke: #6f7d8b; }
+
+/* --- new game dialog --- */
+.setup {
+  border: none;
+  border-radius: 10px;
+  padding: 22px 24px;
+  width: min(480px, calc(100vw - 32px));
+  box-shadow: 0 18px 50px rgba(27, 36, 48, 0.28);
+  color: var(--ink);
+}
+.setup::backdrop { background: rgba(27, 36, 48, 0.35); }
+.setup h2 { font-size: 20px; color: var(--ink); margin-bottom: 4px; }
+.setup .hint { margin: 0 0 14px; color: var(--ink-soft); }
+.setup .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 0; }
+.setup fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; padding: 8px 12px 12px; }
+.setup legend { font-size: 13px; color: var(--ink-soft); padding: 0 4px; }
+.seats { display: grid; gap: 8px; }
+.seats .seat { display: grid; grid-template-columns: 16px 130px 1fr; align-items: center; gap: 8px; }
+.seats .dot { width: 14px; height: 14px; border-radius: 50%; }
+.seats .about { font-size: 12.5px; color: var(--ink-soft); line-height: 1.25; }
+.setup .buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+@media (max-width: 900px) {
+  .table { grid-template-columns: 1fr; grid-template-rows: max-content auto; overflow-y: auto; }
+  .side { border-left: none; border-top: 1px solid var(--line); overflow: visible; }
+  .log { max-height: 240px; }
+  #board { flex: none; height: auto; aspect-ratio: 7 / 4; }   /* the map keeps the full width */
+  .top { flex-wrap: wrap; gap: 8px 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking::after { animation: none; content: "..."; }
+  .loss { animation: none; }
+}

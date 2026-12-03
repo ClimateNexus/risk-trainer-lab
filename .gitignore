@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.numba_cache/
+.pytest_cache/
+*.egg-info/
+training_data*/
+saved_games/
+research/results/
+research/queue/
+models/candidates/

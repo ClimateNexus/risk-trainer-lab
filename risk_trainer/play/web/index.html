@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Practice board</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Practice board</h1>
+    <p id="status" class="status" aria-live="polite"></p>
+    <p id="update-note" class="update-note" hidden>A newer trainer is ready; it loads when this game ends.
+      <button id="update-now" type="button" class="small">Load it now</button></p>
+    <p id="brain" class="brain"></p>
+    <label class="speed">Opponents move
+      <select id="speed">
+        <option value="pause">not at all (paused)</option>
+        <option value="1500">slowly</option>
+        <option value="750" selected>at a steady pace</option>
+        <option value="250">quickly</option>
+        <option value="60">very quickly</option>
+      </select>
+    </label>
+    <button id="new-game" type="button" class="quiet">New game</button>
+  </header>
+
+  <main class="table">
+    <section id="map-area" class="map-area" aria-label="The board">
+      <div id="race" class="race" hidden></div>
+      <svg id="board" role="group" aria-label="Map of 42 territories"></svg>
+      <div id="floats" class="floats" aria-hidden="true"></div>
+      <div id="panel" class="panel" role="group" aria-label="Your move" hidden></div>
+      <div id="action" class="action" aria-live="polite"></div>
+    </section>
+
+    <aside class="side">
+      <section aria-labelledby="players-title">
+        <h2 id="players-title">Players</h2>
+        <ol id="players" class="players"></ol>
+      </section>
+      <section id="cards-section" aria-labelledby="cards-title">
+        <h2 id="cards-title">Your cards</h2>
+        <div id="cards" class="cards"></div>
+        <div id="trades" class="trades"></div>
+      </section>
+      <section class="log-section" aria-labelledby="log-title">
+        <h2 id="log-title">What happened</h2>
+        <ol id="log" class="log"></ol>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="setup" class="setup" aria-labelledby="setup-title">
+    <form id="setup-form" method="dialog">
+      <h2 id="setup-title">New game</h2>
+      <p class="hint">You play blue, or give blue to a bot to watch a game without playing. The territories and starting armies are dealt at random.</p>
+      <label class="row">Players
+        <select id="setup-players"></select>
+      </label>
+      <fieldset>
+        <legend>Who plays each seat</legend>
+        <div id="setup-seats" class="seats"></div>
+      </fieldset>
+      <label class="row">Trainer thinks for up to
+        <span><input id="setup-think" type="number" min="0.1" max="30" step="0.1" value="1"> seconds a move</span>
+      </label>
+      <label class="row">Card sets pay
+        <select id="setup-cards">
+          <option value="fixed">fixed amounts (4, 6, 8, 10)</option>
+          <option value="escalating">more each time (4, 6, 8, 10, 12, 15…)</option>
+        </select>
+      </label>
+      <p id="setup-error" class="error" role="alert"></p>
+      <div class="buttons">
+        <button id="setup-cancel" type="button" class="quiet">Keep playing</button>
+        <button id="setup-start" type="submit" class="primary">Deal the game</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="updating" class="updating" role="status" hidden>
+    <p><span class="thinking" id="updating-text">Loading the latest trainer</span></p>
+  </div>
+
+  <script type="module" src="play.js"></script>
+</body>
+</html>

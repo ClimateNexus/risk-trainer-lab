@@ -1,0 +1,6 @@
+{
+ "name": "planning trainer (released 3 December 2026)",
+ "note": "What every experiment is measured against: the trainer as released. Steady base style, the network in models/trainer.npz judging after 10 turns, 1,000 imagined games a move, and before each turn 24 whole-turn styles compared over 128 imagined games each. Change this file only when a new trainer is released.",
+ "spec": {"plan": 24, "plan_playouts": 128},
+ "table": {}
+}

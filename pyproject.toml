@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "risk-trainer"
+version = "0.1.0"
+description = "A Risk engine, bots and coach"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "numba>=0.59"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+map = ["shapely>=2.1"]      # only for scripts/build_map.py, which redraws the map
+learn = ["torch>=2.2"]      # only for training the network; using a trained one needs NumPy alone
+
+[tool.setuptools.packages.find]
+include = ["risk_trainer*"]
+
+[tool.setuptools.package-data]
+risk_trainer = ["data/*.json", "play/web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["risk_trainer/tests"]

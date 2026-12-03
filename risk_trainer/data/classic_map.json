@@ -1,0 +1,132 @@
+{
+  "name": "classic",
+  "description": "Classic 42-territory Risk world map. Edit bonuses, borders or card symbols here; no code changes needed.",
+  "continents": [
+    {
+      "name": "North America",
+      "bonus": 5,
+      "territories": ["Alaska", "Northwest Territory", "Greenland", "Alberta", "Ontario", "Quebec", "Western United States", "Eastern United States", "Central America"]
+    },
+    {
+      "name": "South America",
+      "bonus": 2,
+      "territories": ["Venezuela", "Peru", "Brazil", "Argentina"]
+    },
+    {
+      "name": "Europe",
+      "bonus": 5,
+      "territories": ["Iceland", "Scandinavia", "Great Britain", "Northern Europe", "Western Europe", "Southern Europe", "Ukraine"]
+    },
+    {
+      "name": "Africa",
+      "bonus": 3,
+      "territories": ["North Africa", "Egypt", "East Africa", "Congo", "South Africa", "Madagascar"]
+    },
+    {
+      "name": "Asia",
+      "bonus": 7,
+      "territories": ["Ural", "Siberia", "Yakutsk", "Kamchatka", "Irkutsk", "Mongolia", "Japan", "Afghanistan", "China", "Middle East", "India", "Siam"]
+    },
+    {
+      "name": "Australia",
+      "bonus": 2,
+      "territories": ["Indonesia", "New Guinea", "Western Australia", "Eastern Australia"]
+    }
+  ],
+  "adjacency": {
+    "Alaska": ["Northwest Territory", "Alberta", "Kamchatka"],
+    "Northwest Territory": ["Alaska", "Alberta", "Ontario", "Greenland"],
+    "Greenland": ["Northwest Territory", "Ontario", "Quebec", "Iceland"],
+    "Alberta": ["Alaska", "Northwest Territory", "Ontario", "Western United States"],
+    "Ontario": ["Northwest Territory", "Alberta", "Greenland", "Quebec", "Western United States", "Eastern United States"],
+    "Quebec": ["Ontario", "Greenland", "Eastern United States"],
+    "Western United States": ["Alberta", "Ontario", "Eastern United States", "Central America"],
+    "Eastern United States": ["Ontario", "Quebec", "Western United States", "Central America"],
+    "Central America": ["Western United States", "Eastern United States", "Venezuela"],
+
+    "Venezuela": ["Central America", "Peru", "Brazil"],
+    "Peru": ["Venezuela", "Brazil", "Argentina"],
+    "Brazil": ["Venezuela", "Peru", "Argentina", "North Africa"],
+    "Argentina": ["Peru", "Brazil"],
+
+    "Iceland": ["Greenland", "Great Britain", "Scandinavia"],
+    "Scandinavia": ["Iceland", "Great Britain", "Northern Europe", "Ukraine"],
+    "Great Britain": ["Iceland", "Scandinavia", "Northern Europe", "Western Europe"],
+    "Northern Europe": ["Great Britain", "Scandinavia", "Ukraine", "Southern Europe", "Western Europe"],
+    "Western Europe": ["Great Britain", "Northern Europe", "Southern Europe", "North Africa"],
+    "Southern Europe": ["Western Europe", "Northern Europe", "Ukraine", "Middle East", "Egypt", "North Africa"],
+    "Ukraine": ["Scandinavia", "Northern Europe", "Southern Europe", "Ural", "Afghanistan", "Middle East"],
+
+    "North Africa": ["Brazil", "Western Europe", "Southern Europe", "Egypt", "East Africa", "Congo"],
+    "Egypt": ["North Africa", "Southern Europe", "Middle East", "East Africa"],
+    "East Africa": ["Egypt", "North Africa", "Congo", "South Africa", "Madagascar", "Middle East"],
+    "Congo": ["North Africa", "East Africa", "South Africa"],
+    "South Africa": ["Congo", "East Africa", "Madagascar"],
+    "Madagascar": ["South Africa", "East Africa"],
+
+    "Ural": ["Ukraine", "Siberia", "China", "Afghanistan"],
+    "Siberia": ["Ural", "Yakutsk", "Irkutsk", "Mongolia", "China"],
+    "Yakutsk": ["Siberia", "Kamchatka", "Irkutsk"],
+    "Kamchatka": ["Yakutsk", "Irkutsk", "Mongolia", "Japan", "Alaska"],
+    "Irkutsk": ["Siberia", "Yakutsk", "Kamchatka", "Mongolia"],
+    "Mongolia": ["Siberia", "Irkutsk", "Kamchatka", "Japan", "China"],
+    "Japan": ["Kamchatka", "Mongolia"],
+    "Afghanistan": ["Ukraine", "Ural", "China", "India", "Middle East"],
+    "China": ["Afghanistan", "Ural", "Siberia", "Mongolia", "Siam", "India"],
+    "Middle East": ["Ukraine", "Southern Europe", "Egypt", "East Africa", "Afghanistan", "India"],
+    "India": ["Middle East", "Afghanistan", "China", "Siam"],
+    "Siam": ["India", "China", "Indonesia"],
+
+    "Indonesia": ["Siam", "New Guinea", "Western Australia"],
+    "New Guinea": ["Indonesia", "Western Australia", "Eastern Australia"],
+    "Western Australia": ["Indonesia", "New Guinea", "Eastern Australia"],
+    "Eastern Australia": ["New Guinea", "Western Australia"]
+  },
+  "cards": {
+    "wilds": 2,
+    "symbols": {
+      "Alaska": "infantry",
+      "Northwest Territory": "artillery",
+      "Greenland": "cavalry",
+      "Alberta": "cavalry",
+      "Ontario": "cavalry",
+      "Quebec": "cavalry",
+      "Western United States": "artillery",
+      "Eastern United States": "artillery",
+      "Central America": "artillery",
+      "Venezuela": "infantry",
+      "Peru": "infantry",
+      "Brazil": "artillery",
+      "Argentina": "infantry",
+      "Iceland": "infantry",
+      "Scandinavia": "cavalry",
+      "Great Britain": "artillery",
+      "Northern Europe": "artillery",
+      "Western Europe": "artillery",
+      "Southern Europe": "artillery",
+      "Ukraine": "cavalry",
+      "North Africa": "cavalry",
+      "Egypt": "infantry",
+      "East Africa": "infantry",
+      "Congo": "infantry",
+      "South Africa": "artillery",
+      "Madagascar": "cavalry",
+      "Ural": "cavalry",
+      "Siberia": "cavalry",
+      "Yakutsk": "cavalry",
+      "Kamchatka": "infantry",
+      "Irkutsk": "cavalry",
+      "Mongolia": "infantry",
+      "Japan": "artillery",
+      "Afghanistan": "cavalry",
+      "China": "infantry",
+      "Middle East": "infantry",
+      "India": "cavalry",
+      "Siam": "infantry",
+      "Indonesia": "artillery",
+      "New Guinea": "infantry",
+      "Western Australia": "artillery",
+      "Eastern Australia": "artillery"
+    }
+  }
+}
